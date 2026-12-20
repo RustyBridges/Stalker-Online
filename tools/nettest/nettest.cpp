@@ -87,6 +87,7 @@ int main(int argc, char** argv)
     CTimer timer; timer.Start();
     TestServer sv(&timer);
     GameDescriptionData gd{};
+    xr_strcpy(gd.map_name, "mp_pool"); xr_strcpy(gd.map_version, "1.0");
     auto r = sv.Connect("test/portsv=5455/maxplayers=2", gd);
     CHECK(r == IPureServer::ErrNoError, "server listening on %d", sv.GetPort());
 
@@ -97,6 +98,8 @@ int main(int argc, char** argv)
     for (int t = 0; t < 50; t++) { sv.Flush_Clients_Buffers(); pump(cls, 2, 10); }
     CHECK(a.net_isCompleted_Connect(), "clientA got MSYS_CONFIG");
     CHECK(b.net_isCompleted_Connect(), "clientB got MSYS_CONFIG");
+    CHECK(!xr_strcmp(a.get_net_DescriptionData().map_name, "mp_pool") && !xr_strcmp(b.get_net_DescriptionData().map_version, "1.0"),
+        "clients know the map (%s %s)", a.get_net_DescriptionData().map_name, b.get_net_DescriptionData().map_version);
     CHECK(sv.Clients() == 2, "server has 2 clients (%u)", sv.Clients());
 
     // third client must be refused: maxplayers=2

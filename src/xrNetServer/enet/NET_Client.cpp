@@ -686,7 +686,18 @@ bool IPureClient::ENet_Connect(
         {
             const u32 kind = xrENet::GetSystemKind(event.packet->data, event.packet->dataLength);
             if (kind == xrENet::SYS_ACCEPT)
+            {
                 accepted = true;
+                if (event.packet->dataLength >= sizeof(xrENet::Accept))
+                {
+                    const auto* a = reinterpret_cast<const xrENet::Accept*>(event.packet->data);
+                    m_game_description = a->game_description;
+                    // Never trust the peer to null-terminate.
+                    m_game_description.map_name[sizeof(m_game_description.map_name) - 1] = 0;
+                    m_game_description.map_version[sizeof(m_game_description.map_version) - 1] = 0;
+                    m_game_description.download_url[sizeof(m_game_description.download_url) - 1] = 0;
+                }
+            }
             else if (kind == xrENet::SYS_TERMINATE)
             {
                 const auto* t = reinterpret_cast<const xrENet::Terminate*>(event.packet->data);

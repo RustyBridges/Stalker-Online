@@ -4,12 +4,13 @@
 // Only included from xrNetServer/enet/*.cpp, so enet.h never leaks into xrGame.
 
 #include <enet/enet.h>
+#include "xrNetServer/NET_Common.h" // GameDescriptionData
 
 namespace xrENet
 {
 // Bump when the handshake or system messages change, so mismatched builds
 // refuse each other with a clear message instead of misbehaving.
-constexpr u32 PROTOCOL_VERSION = 1;
+constexpr u32 PROTOCOL_VERSION = 2; // 2: SYS_ACCEPT carries the game description
 
 enum Channel : enet_uint8
 {
@@ -65,6 +66,9 @@ struct Accept
 {
     SystemHeader header;
     u32 version;
+    // Map name/version/download url. DirectPlay sent this as the session's
+    // application data; the client needs it to know which level to load.
+    GameDescriptionData game_description;
 };
 
 struct Terminate

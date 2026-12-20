@@ -30,6 +30,7 @@ struct IPureServer::ENetServerState
 
     u32 max_players = 32;
     string64 password{};
+    GameDescriptionData game_description{};
 };
 
 static u32 PeerId(const ENetPeer* peer) { return static_cast<u32>(reinterpret_cast<uintptr_t>(peer->data)); }
@@ -331,6 +332,7 @@ IPureServer::EConnect IPureServer::Connect(pcstr options, GameDescriptionData& g
             return ErrConnect;
 
         m_enet->max_players = dwMaxPlayers;
+        m_enet->game_description = game_descr;
         xr_strcpy(m_enet->password, password_str);
 
         // Try the requested port, then the next ones in the LAN range (like the DirectPlay version did).
@@ -924,6 +926,7 @@ void IPureServer::ENet_HandleHandshake(void* peer_ptr, const void* data, u32 siz
             xrENet::Accept accept{};
             accept.header = xrENet::MakeHeader(xrENet::SYS_ACCEPT);
             accept.version = xrENet::PROTOCOL_VERSION;
+            accept.game_description = m_enet->game_description;
             xrENet::SendRaw(peer, &accept, sizeof(accept), DPNSEND_GUARANTEED);
             enet_host_flush(m_enet->host);
         }
