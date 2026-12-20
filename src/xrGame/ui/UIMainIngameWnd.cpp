@@ -662,7 +662,11 @@ void CUIMainIngameWnd::UpdateMotionIcon(const CActor* actor)
     }
     else
     {
-        float luminocity = smart_cast<CGameObject*>(Level().CurrentEntity())->ROS()->get_luminocity();
+        // A joining client has no controlled entity (or no render object state) until it spawns.
+        CGameObject* entity = smart_cast<CGameObject*>(Level().CurrentEntity());
+        if (!entity || !entity->ROS())
+            return;
+        float luminocity = entity->ROS()->get_luminocity();
         float power = log(luminocity > .001f ? luminocity : .001f) * (1.f /*luminocity_factor*/);
         luminocity = exp(power);
 
